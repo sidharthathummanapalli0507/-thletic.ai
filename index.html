@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athlete Strength Testing App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a365d">
+    <meta name="description" content="Offline Athlete Strength Testing with AI Assistant">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <h2>Loading Athlete App...</h2>
+    </div>
+
+    <!-- Authentication Screen -->
+    <div id="auth-screen" class="screen hidden">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🏋️ Athlete Strength Testing</h1>
+                <p>AI-Powered Performance Analysis</p>
+            </div>
+            
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="login-id">Login ID</label>
+                    <input type="text" id="login-id" placeholder="Enter your login ID" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <button id="face-recognition-btn" class="face-recognition-btn">
+                        <span class="camera-icon">📷</span>
+                        Face Recognition
+                    </button>
+                    <div id="face-recognition-status" class="face-status hidden"></div>
+                </div>
+                
+                <button id="login-btn" class="login-btn">Login</button>
+                
+                <div class="auth-footer">
+                    <p>Works completely offline • Secure & Private</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Type Selection -->
+    <div id="user-type-screen" class="screen hidden">
+        <div class="user-type-container">
+            <h2>Select Your Role</h2>
+            <div class="user-type-options">
+                <button class="user-type-btn" data-type="athlete">
+                    <div class="user-icon">🏃‍♂️</div>
+                    <h3>Athlete</h3>
+                    <p>Track performance, log training, and communicate with coach</p>
+                </button>
+                <button class="user-type-btn" data-type="coach">
+                    <div class="user-icon">👨‍🏫</div>
+                    <h3>Coach</h3>
+                    <p>Monitor athletes and provide guidance</p>
+                </button>
+                <button class="user-type-btn" data-type="admin">
+                    <div class="user-icon">⚙️</div>
+                    <h3>Admin</h3>
+                    <p>Manage system settings and user accounts</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="main-app" class="screen hidden">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h2>🏋️ Athlete App</h2>
+            </div>
+            <div class="nav-user">
+                <span id="current-user">Athlete</span>
+                <button id="logout-btn" class="logout-btn">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Athlete Dashboard -->
+        <div id="athlete-dashboard" class="dashboard hidden">
+            <div class="dashboard-header">
+                <h1>Performance Dashboard</h1>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>Strength Score</h3>
+                        <div class="stat-value" id="strength-score">85</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Training Sessions</h3>
+                        <div class="stat-value" id="training-count">12</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Recovery Level</h3>
+                        <div class="stat-value" id="recovery-level">Good</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn" id="log-training-btn">
+                    <span class="btn-icon">📝</span>
+                    Log Training
+                </button>
+                <button class="action-btn" id="nutrition-plan-btn">
+                    <span class="btn-icon">🥗</span>
+                    Nutrition Plan
+                </button>
+                <button class="action-btn" id="recovery-stats-btn">
+                    <span class="btn-icon">📊</span>
+                    Recovery Stats
+                </button>
+                <button class="action-btn" id="message-coach-btn">
+                    <span class="btn-icon">💬</span>
+                    Message Coach
+                </button>
+            </div>
+        </div>
+
+        <!-- Training Log Screen -->
+        <div id="training-log-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="back-to-dashboard">← Back</button>
+                <h2>Log Training Session</h2>
+            </div>
+            
+            <div class="training-options">
+                <button class="training-option-btn" id="manual-entry-btn">
+                    <span class="option-icon">✍️</span>
+                    Manual Entry
+                </button>
+                <button class="training-option-btn" id="wearable-sync-btn">
+                    <span class="option-icon">⌚</span>
+                    Wearable Sync
+                </button>
+                <button class="training-option-btn" id="ai-strength-test-btn">
+                    <span class="option-icon">🤖</span>
+                    AI Strength Test
+                </button>
+            </div>
+
+            <div id="ai-testing-interface" class="ai-interface hidden">
+                <div class="ai-header">
+                    <h3>AI Strength Testing Assistant</h3>
+                    <p>Position yourself in front of the camera for analysis</p>
+                </div>
+                
+                <div class="video-container">
+                    <video id="camera-feed" autoplay muted></video>
+                    <canvas id="analysis-canvas"></canvas>
+                    <div class="ai-overlay">
+                        <div class="pose-detection-box"></div>
+                        <div class="ai-instructions">
+                            <p id="ai-instruction-text">Stand in the center of the frame</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ai-controls">
+                    <button id="start-ai-test" class="ai-btn">Start AI Test</button>
+                    <button id="stop-ai-test" class="ai-btn secondary">Stop Test</button>
+                </div>
+                
+                <div id="ai-results" class="ai-results hidden">
+                    <h4>Strength Analysis Results</h4>
+                    <div class="result-metrics">
+                        <div class="metric">
+                            <label>Form Score:</label>
+                            <span id="form-score">92%</span>
+                        </div>
+                        <div class="metric">
+                            <label>Power Output:</label>
+                            <span id="power-output">High</span>
+                        </div>
+                        <div class="metric">
+                            <label>Recommendations:</label>
+                            <span id="recommendations">Excellent form! Maintain current technique.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="manual-entry-form" class="manual-form hidden">
+                <h3>Manual Training Entry</h3>
+                <form id="training-form">
+                    <div class="form-group">
+                        <label for="exercise-type">Exercise Type</label>
+                        <select id="exercise-type" required>
+                            <option value="">Select Exercise</option>
+                            <option value="bench-press">Bench Press</option>
+                            <option value="squat">Squat</option>
+                            <option value="deadlift">Deadlift</option>
+                            <option value="pull-ups">Pull-ups</option>
+                            <option value="push-ups">Push-ups</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight">Weight (lbs)</label>
+                        <input type="number" id="weight" placeholder="Enter weight">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reps">Repetitions</label>
+                        <input type="number" id="reps" placeholder="Enter reps">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sets">Sets</label>
+                        <input type="number" id="sets" placeholder="Enter sets">
+                    </div>
+                    
+                    <button type="submit" class="save-btn">Save Training Data</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Nutrition Plan Screen -->
+        <div id="nutrition-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="back-to-dashboard-nutrition">← Back</button>
+                <h2>Nutrition Plan</h2>
+            </div>
+            
+            <div class="nutrition-content">
+                <div class="nutrition-card">
+                    <h3>Today's Meal Plan</h3>
+                    <div class="meal-schedule">
+                        <div class="meal-item">
+                            <h4>Breakfast</h4>
+                            <p>Oatmeal with berries and protein powder</p>
+                            <span class="calories">450 cal</span>
+                        </div>
+                        <div class="meal-item">
+                            <h4>Lunch</h4>
+                            <p>Grilled chicken with quinoa and vegetables</p>
+                            <span class="calories">600 cal</span>
+                        </div>
+                        <div class="meal-item">
+                            <h4>Dinner</h4>
+                            <p>Salmon with sweet potato and broccoli</p>
+                            <span class="calories">550 cal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recovery Stats Screen -->
+        <div id="recovery-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="back-to-dashboard-recovery">← Back</button>
+                <h2>Recovery Statistics</h2>
+            </div>
+            
+            <div class="recovery-content">
+                <div class="recovery-metrics">
+                    <div class="metric-card">
+                        <h3>Sleep Quality</h3>
+                        <div class="metric-value">8.5/10</div>
+                        <div class="metric-trend">↗️ Improving</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Heart Rate Variability</h3>
+                        <div class="metric-value">45ms</div>
+                        <div class="metric-trend">→ Stable</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Muscle Soreness</h3>
+                        <div class="metric-value">Low</div>
+                        <div class="metric-trend">↘️ Decreasing</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coach Messaging Screen -->
+        <div id="messaging-screen" class="screen hidden">
+            <div class="screen-header">
+                <button class="back-btn" id="back-to-dashboard-messaging">← Back</button>
+                <h2>Message Coach</h2>
+            </div>
+            
+            <div class="messaging-content">
+                <div class="message-compose">
+                    <textarea id="message-input" placeholder="Type your message to coach..."></textarea>
+                    <div class="message-actions">
+                        <button id="attach-media-btn" class="attach-btn">📎 Attach Media</button>
+                        <button id="send-message-btn" class="send-btn">Send Message</button>
+                    </div>
+                </div>
+                
+                <div class="message-history">
+                    <div class="message received">
+                        <div class="message-content">
+                            <p>Great work on today's training! Your form is improving significantly.</p>
+                            <span class="message-time">2 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="message sent">
+                        <div class="message-content">
+                            <p>Thank you! I felt much stronger today.</p>
+                            <span class="message-time">1 hour ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offline Indicator -->
+    <div id="offline-indicator" class="offline-indicator hidden">
+        <span>📡 Offline Mode</span>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="ai-assistant.js"></script>
+    <script src="face-recognition.js"></script>
+</body>
+</html>
